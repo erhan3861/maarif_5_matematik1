@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bölük Treni - Görev 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3498db;
+            --dark-bg: #87CEEB;
+            --accent: #f1c40f;
+            --text-light: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%);
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* === HUD BAR === */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: #fff;
+            font-size: 1.3rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-btn:hover {
+            background: var(--primary);
+            color: #10142b;
+            border-color: var(--primary);
+        }
+
+        .btn-code {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-code:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* === GAME STYLES === */
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .station-sign {
+            background: #8B4513;
+            color: #fff;
+            padding: 10px 40px;
+            border-radius: 10px;
+            border: 4px solid #DEB887;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .station-sign::after,
+        .station-sign::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            width: 5px;
+            height: 20px;
+            background: #333;
+        }
+
+        .station-sign::before {
+            left: 20px;
+        }
+
+        .station-sign::after {
+            right: 20px;
+        }
+
+        .tracks {
+            position: absolute;
+            bottom: 100px;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(90deg, #5D4037 0px, #5D4037 20px, transparent 20px, transparent 40px),
+                linear-gradient(#7f8c8d, #7f8c8d);
+            background-size: 100% 20px, 100% 5px;
+            background-position: 0 0, 0 8px;
+            background-repeat: repeat-x, no-repeat;
+            z-index: 0;
+        }
+
+        .train-wrapper {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 120px;
+            position: relative;
+            z-index: 1;
+            transition: transform 2s ease-in;
+        }
+
+        .locomotive {
+            width: 120px;
+            height: 100px;
+            background: #e74c3c;
+            border-radius: 10px 20px 0 0;
+            position: relative;
+            margin-right: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .locomotive::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 20px;
+            width: 20px;
+            height: 30px;
+            background: #c0392b;
+        }
+
+        .smoke {
+            position: absolute;
+            top: -40px;
+            left: 20px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: smokeAnim 2s infinite;
+            opacity: 0;
+        }
+
+        @keyframes smokeAnim {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-50px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        .wagon-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .digit-box {
+            width: 50px;
+            height: 70px;
+            background: #f1c40f;
+            border: 3px solid #f39c12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            border-radius: 5px;
+            position: relative;
+            box-shadow: 2px 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .digit-box::after,
+        .locomotive::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 5px;
+            width: 15px;
+            height: 15px;
+            background: #333;
+            border-radius: 50%;
+            box-shadow: 25px 0 0 #333;
+        }
+
+        .coupler {
+            width: 30px;
+            height: 30px;
+            margin: 0 5px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: transparent;
+            border: 2px dashed #999;
+            transition: all 0.2s;
+        }
+
+        .coupler:hover {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: #333;
+        }
+
+        .coupler.active {
+            background: #27ae60;
+            color: white;
+            border: 2px solid #2ecc71;
+            content: '.';
+        }
+
+        .class-label {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #34495e;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.5s;
+            white-space: nowrap;
+        }
+
+        .visible-label {
+            opacity: 1;
+        }
+
+        .control-panel {
+            position: absolute;
+            bottom: 20px;
+            text-align: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+        }
+
+        .btn {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1a5276;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #d35400;
+            height: 30px;
+            margin-bottom: 10px;
+        }
+
+        /* === DISCOVERY BUBBLE === */
+        #discoveryArea {
+            position: absolute;
+            bottom: 95px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid rgba(241, 196, 15, 1);
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === MODALS === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid #3498db;
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: #3498db;
+            border: none;
+            padding: 8px 30px;
+            color: #fff;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HUD BAR -->
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>BÖLÜK TRENİ</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+        </div>
+    </div>
+
+    <!-- GAME CONTENT -->
+    <div class="stage">
+        <div class="station-sign">
+            <h2 style="margin:0;">🚂 BÖLÜK TRENİ İSTASYONU</h2>
+            <p style="margin:5px 0 0 0; font-size:0.9rem;">Kural: Sağdan sola 3'er say!</p>
+        </div>
+
+        <div class="train-wrapper" id="train-area">
+            <div class="locomotive">
+                <div class="smoke"></div>
+                KAPTAN
+            </div>
+            <div id="wagons-container" class="wagon-container"></div>
+        </div>
+
+        <div class="tracks"></div>
+
+        <div id="discoveryArea"></div>
+
+        <div class="control-panel">
+            <div class="message" id="msg-box">Sayıları ayırmak için aradaki boşluklara tıkla!</div>
+            <button class="btn" onclick="checkTrain()">KONTROL ET ✔</button>
+        </div>
+    </div>
+
+    <!-- MISSION MODAL -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('missionModal')">&times;</span>
+            <h2 style="color:#3498db; margin-top:0; font-size: 1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid #3498db;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.1):</b> Doğal sayıları
+                    bölüklerine ayırarak okur ve yazar.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Tren vagonlarını bölüklere ayır! Sağdan sola 3'er 3'er
+                sayarak nokta koy. Her bölük binler, milyonlar veya milyarları temsil eder.</p>
+        </div>
+    </div>
+
+    <!-- CODE MODAL -->
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('codeModal')">&times;</span>
+            <h2 style="color:var(--accent); margin-top:0; font-size: 1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">Bu tasarımı kodlamak için "Kodu Kopyala" butonuna bas ve Talent14 editörüne
+                yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:var(--accent); color:#10142b; font-weight:bold;">💻 EDİTÖRDE
+                    DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem; margin-bottom:5px;">🚂</div>
+            <h2 style="color:#3498db; font-size: 1.2rem;">TÜM TRENLER YOLA ÇIKTI!</h2>
+            <p style="font-size:0.85rem; line-height:1.5;">Tüm sayıları doğru bölüklerine ayırdın!</p>
+            <div
+                style="background:rgba(52,152,219,0.1); padding:10px; border-radius:8px; border-left:4px solid #3498db; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Büyük sayıları okurken <b>sağdan
+                        sola 3'er 3'er ayırarak</b> bölüklerini belirleriz. Birler, Binler, Milyonlar, Milyarlar...</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Günlük Hayat:</b> TC Kimlik No, telefon
+                    numaraları, banka hesap numaraları hep bölüklere ayrılarak yazılır!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">Y</div>
+            </div>
+            <br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        // === MODAL & NAVİGASYON ===
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 4, harf: 'Y' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn');
+            btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu4.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) {
+                    return navigator.clipboard.writeText(kod);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+            }).then(() => {
+                btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71";
+                setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000);
+            }).catch(() => alert("Dosya bulunamadı!"));
+        }
+
+        function showDiscovery(text) {
+            document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`;
+        }
+
+        // === OYUN SCRIPTI (KORUNDU) ===
+        const levels = [
+            "1453890",
+            "82500",
+            "3005001",
+            "123456789",
+            "9876543210"
+        ];
+
+        let currentLevel = 0;
+        let trainData = [];
+
+        window.onload = function () {
+            loadLevel();
+            showDiscovery("💡 Sağdan sola 3'er sayarak vagonlar arasına nokta koy!");
+        };
+
+        function loadLevel() {
+            if (currentLevel >= levels.length) {
+                document.getElementById('msg-box').innerText = "TÜM TRENLER YOLA ÇIKTI! TEBRİKLER!";
+                document.getElementById('train-area').style.display = 'none';
+                openModal('resultModal');
+                return;
+            }
+
+            const numStr = levels[currentLevel];
+            const container = document.getElementById('wagons-container');
+            container.innerHTML = '';
+            trainData = [];
+
+            for (let i = 0; i < numStr.length; i++) {
+                const digitDiv = document.createElement('div');
+                digitDiv.className = 'digit-box';
+                digitDiv.innerText = numStr[i];
+
+                const reversedIndex = numStr.length - 1 - i;
+                let labelText = "";
+                if (reversedIndex === 1) labelText = "BİRLER";
+                if (reversedIndex === 4) labelText = "BİNLER";
+                if (reversedIndex === 7) labelText = "MİLYONLAR";
+                if (reversedIndex === 10) labelText = "MİLYARLAR";
+
+                if (labelText) {
+                    const label = document.createElement('div');
+                    label.className = 'class-label';
+                    label.id = `label-${i}`;
+                    label.innerText = labelText;
+                    digitDiv.appendChild(label);
+                }
+
+                container.appendChild(digitDiv);
+
+                if (i < numStr.length - 1) {
+                    const coupler = document.createElement('div');
+                    coupler.className = 'coupler';
+                    coupler.dataset.index = i;
+                    coupler.onclick = function () { toggleCoupler(this); };
+                    container.appendChild(coupler);
+                }
+            }
+
+            document.getElementById('train-area').style.transform = "translateX(0)";
+            document.getElementById('msg-box').style.color = "#d35400";
+            document.getElementById('msg-box').innerText = "Sayıları ayırmak için aradaki boşluklara tıkla!";
+        }
+
+        function toggleCoupler(el) {
+            if (el.classList.contains('active')) {
+                el.classList.remove('active');
+                el.innerText = "";
+            } else {
+                el.classList.add('active');
+                el.innerText = ".";
+            }
+        }
+
+        function checkTrain() {
+            const numStr = levels[currentLevel];
+            const couplers = document.querySelectorAll('.coupler');
+            let isCorrect = true;
+
+            let requiredIndices = [];
+            for (let k = 3; k < numStr.length; k += 3) {
+                requiredIndices.push((numStr.length - k) - 1);
+            }
+
+            couplers.forEach(c => {
+                const idx = parseInt(c.dataset.index);
+                const isActive = c.classList.contains('active');
+
+                if (requiredIndices.includes(idx) && !isActive) isCorrect = false;
+                if (!requiredIndices.includes(idx) && isActive) isCorrect = false;
+            });
+
+            const msgBox = document.getElementById('msg-box');
+
+            if (isCorrect) {
+                msgBox.innerText = "HARİKA! Tren kalkıyor... Çuf Çuf!";
+                msgBox.style.color = "green";
+                showDiscovery("🎯 Bölükleri doğru ayırdın! Tren kalkıyor!");
+
+                const labels = document.querySelectorAll('.class-label');
+                labels.forEach(l => l.classList.add('visible-label'));
+
+                setTimeout(() => {
+                    document.getElementById('train-area').style.transform = "translateX(1500px)";
+                    setTimeout(() => {
+                        currentLevel++;
+                        loadLevel();
+                    }, 2000);
+                }, 1500);
+
+            } else {
+                msgBox.innerText = "HATA! Vagonlar yanlış bağlandı. Sağdan 3 sayıp nokta koymalısın.";
+                msgBox.style.color = "red";
+                showDiscovery("🤔 Sağdan sola 3'er 3'er say: 1.453.890 gibi.");
+                const train = document.getElementById('train-area');
+                train.style.transform = "translateX(-10px)";
+                setTimeout(() => train.style.transform = "translateX(10px)", 100);
+                setTimeout(() => train.style.transform = "translateX(0)", 200);
+            }
+        }
+    </script>
+</body>
+
+</html>

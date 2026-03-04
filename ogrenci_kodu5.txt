@@ -1,0 +1,253 @@
+<!-- ============================================================
+   🏗️ SAYI İNŞAATI - ÖĞRENCİ KODU
+   📌 Konu: Basamak değeri belirleme
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sayı İnşaatı - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: repeating-linear-gradient(45deg, #f1c40f, #f1c40f 20px, #f39c12 20px, #f39c12 40px);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            color: #333;
+        }
+
+        h2 { color: #2c3e50; }
+
+        /* ===== SAYI EKRANI ===== */
+        .sayi-ekran {
+            font-size: 3rem;
+            letter-spacing: 5px;
+            background: #333;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        /* Vurgulanan (kırmızı) rakam */
+        .vurgulu {
+            color: #e74c3c;            /* Kırmızı renk */
+            font-weight: bold;
+            display: inline-block;
+            transform: scale(1.2);     /* %20 büyüt */
+        }
+
+        /* ===== SORU METNİ ===== */
+        .soru-metin {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.8);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        /* ===== SEÇENEK BLOKLARI ===== */
+        .bloklar {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .blok {
+            width: 120px;
+            height: 70px;
+            background: #95a5a6;       /* Gri beton rengi */
+            border: 3px solid #7f8c8d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #7f8c8d;   /* 3D efekti */
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+
+        .blok:hover { background: #bdc3c7; }
+        .blok:active { transform: translateY(4px); box-shadow: none; }
+
+        /* ===== SONUÇ MESAJI ===== */
+        .sonuc {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 40px;
+            margin: 10px 0;
+        }
+
+        /* ===== VİNÇ İKONU ===== */
+        .vinc {
+            font-size: 3rem;
+            animation: sallan 2s ease-in-out infinite;
+        }
+        @keyframes sallan {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vinc">🏗️</div>
+    <h2>Sayı İnşaatı</h2>
+
+    <div class="sayi-ekran" id="sayiEkran">5.432</div>
+    <div class="soru-metin">Kırmızı rakamın <u>BASAMAK DEĞERİ</u> kaçtır?</div>
+    <div class="bloklar" id="bloklar"></div>
+    <div class="sonuc" id="sonuc"></div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU VERİLERİ
+    // ============================================================
+
+    // Her soru: sayı (metin), hedef rakamın pozisyonu, doğru değer
+    const sorular = [
+        { sayi: "5.432",     hedefPozisyon: 0, hedefRakam: '5', dogruDeger: 5000 },
+        { sayi: "80.216",    hedefPozisyon: 0, hedefRakam: '8', dogruDeger: 80000 },
+        { sayi: "145.099",   hedefPozisyon: 1, hedefRakam: '4', dogruDeger: 40000 },
+        { sayi: "2.500.000", hedefPozisyon: 2, hedefRakam: '5', dogruDeger: 500000 }
+    ];
+
+    let soru = 0;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: SORU YÜKLEME
+    // ============================================================
+
+    function soruYukle() {
+        if (soru >= sorular.length) {
+            document.getElementById('sonuc').innerText = "🏆 İNŞAAT TAMAMLANDI!";
+            document.getElementById('bloklar').innerHTML = '';
+            return;
+        }
+
+        const veri = sorular[soru];
+        const ekran = document.getElementById('sayiEkran');
+
+        // Sayıyı rakam rakam göster, hedef olanı kırmızı yap
+        let html = '';
+        const karakterler = veri.sayi.split('');  // "5.432" → ["5", ".", "4", "3", "2"]
+
+        karakterler.forEach(function(karakter, indeks) {
+            if (karakter !== '.' && indeks === veri.hedefPozisyon) {
+                // <span> etiketi = Metin içinde bir bölümü işaretler
+                html += '<span class="vurgulu">' + karakter + '</span>';
+            } else {
+                html += karakter;
+            }
+        });
+
+        // innerHTML = HTML kodunu eleman içine yerleştirir
+        ekran.innerHTML = html;
+        document.getElementById('sonuc').innerText = '';
+
+        // Seçenek bloklarını oluştur
+        secenekleriOlustur(veri.dogruDeger, veri.hedefRakam);
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SEÇENEK OLUŞTURMA
+    // ============================================================
+
+    function secenekleriOlustur(dogruDeger, rakam) {
+        const alan = document.getElementById('bloklar');
+        alan.innerHTML = '';
+
+        // Seçenekler: doğru + yanlışlar
+        let secenekler = [dogruDeger];
+        secenekler.push(parseInt(rakam));           // Sadece rakamın kendisi
+        secenekler.push(dogruDeger * 10);           // 10 kat fazla
+        if (dogruDeger / 10 >= 1) {
+            secenekler.push(dogruDeger / 10);       // 10 kat az
+        } else {
+            secenekler.push(dogruDeger * 100);
+        }
+
+        // Karıştır (rastgele sırala)
+        // sort = Diziyi sıralar. Math.random() ile rastgele sıralarız
+        secenekler.sort(function() { return Math.random() - 0.5; });
+
+        secenekler.forEach(function(deger) {
+            const blok = document.createElement('div');
+            blok.className = 'blok';
+
+            // toLocaleString = Sayıyı noktalı formatta gösterir
+            // 5000 → "5.000"
+            blok.innerText = deger.toLocaleString('tr-TR');
+
+            blok.onclick = function() { cevapKontrol(deger); };
+            alan.appendChild(blok);
+        });
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: CEVAP KONTROL
+    // ============================================================
+
+    function cevapKontrol(secilen) {
+        const veri = sorular[soru];
+        const sonuc = document.getElementById('sonuc');
+
+        if (secilen === veri.dogruDeger) {
+            sonuc.innerText = "✅ DOĞRU! " + veri.hedefRakam + " rakamının değeri: " + veri.dogruDeger.toLocaleString('tr-TR');
+            sonuc.style.color = "green";
+            soru++;
+            setTimeout(soruYukle, 2000);
+        } else {
+            sonuc.innerText = "❌ Yanlış! Tekrar dene.";
+            sonuc.style.color = "red";
+        }
+    }
+
+    // Oyunu başlat
+    soruYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Blok rengini değiştir
+    → .blok kısmında background: #95a5a6 satırını bul
+    → '#95a5a6' yerine '#e67e22' (turuncu) yaz
+
+    GÖREV 2 (Kolay): Yeni bir soru ekle
+    → sorular dizisine ekle:
+    → { sayi: "987.654", hedefPozisyon: 2, hedefRakam: '7', dogruDeger: 7000 }
+
+    GÖREV 3 (Orta): Vurgulu rakam rengini değiştir
+    → .vurgulu sınıfındaki color: #e74c3c satırını bul
+    → '#e74c3c' yerine '#3498db' (mavi) yaz
+
+    GÖREV 4 (Orta): Skor sistemi ekle
+    → let skor = 0; değişkeni tanımla
+    → Doğru cevapta skor++ yap
+    → HTML'e <div id="skor">Skor: 0</div> ekle ve güncelle
+
+    GÖREV 5 (Zor): Basamak adını göster
+    → Bir fonksiyon yaz: basamakAdi(deger)
+    → if deger < 10 return "Birler"
+    → if deger < 100 return "Onlar" ... vs.
+    → Doğru cevapta basamak adını da göster
+
+    ============================================================ -->
+
+</body>
+</html>

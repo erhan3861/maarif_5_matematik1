@@ -1,0 +1,246 @@
+<!-- ============================================================
+   🌍 VERİ DEDEKTİFİ - ÖĞRENCİ KODU
+   📌 Konu: Büyük sayıları okuma ve yazma (Milyonlar, Milyarlar)
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Veri Dedektifi - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN VE GENEL STİL ===== */
+        body {
+            margin: 0;
+            display: flex;            /* Elemanları yan yana dizer */
+            flex-direction: column;   /* Elemanları alt alta dizer */
+            align-items: center;      /* Yatayda ortalar */
+            background: #0d1117;      /* Koyu arka plan */
+            color: #c9d1d9;           /* Açık gri yazı rengi */
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        h2 { color: #58a6ff; }       /* Başlık rengi: mavi */
+
+        /* ===== SORU KUTUSU ===== */
+        .soru-kutusu {
+            background: #21262d;          /* Koyu gri arka plan */
+            border-left: 5px solid #1f6feb;  /* Sol kenar çizgisi */
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        /* ===== SEÇENEK BUTONLARI ===== */
+        .secenekler {
+            display: grid;                     /* Izgara düzeni */
+            grid-template-columns: 1fr 1fr;    /* 2 sütun */
+            gap: 10px;                         /* Butonlar arası boşluk */
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .secenek {
+            background: #30363d;       /* Buton arka planı */
+            color: #c9d1d9;            /* Buton yazı rengi */
+            border: 1px solid #30363d; /* Kenarlık */
+            padding: 15px;
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            border-radius: 8px;
+            cursor: pointer;           /* El işareti */
+            transition: all 0.2s;      /* Yumuşak geçiş */
+        }
+
+        /* Fareyle üzerine gelince renk değişir */
+        .secenek:hover {
+            background: #58a6ff;
+            color: #0d1117;
+        }
+
+        /* ===== SONUÇ MESAJI ===== */
+        .sonuc {
+            background: rgba(46, 160, 67, 0.2);   /* Yarı saydam yeşil */
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2ea043;
+            max-width: 600px;
+            width: 100%;
+            margin-top: 15px;
+            display: none;              /* Başlangıçta gizli */
+        }
+
+        /* ===== SKOR TABLOSU ===== */
+        .skor {
+            background: #21262d;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🌍 Veri Dedektifi</h2>
+    <div class="skor">DOĞRU: <span id="skor">0</span></div>
+
+    <!-- Soru alanı -->
+    <div class="soru-kutusu">
+        <div style="color:#8b949e; font-size:0.9rem;" id="kaynak">📁 VERİ KAYNAĞI: TÜİK</div>
+        <div style="font-size:1.2rem; color:white; margin-top:10px;" id="soru">Soru yükleniyor...</div>
+    </div>
+
+    <!-- Seçenekler -->
+    <div class="secenekler" id="seceneklerAlani"></div>
+
+    <!-- Sonuç mesajı -->
+    <div class="sonuc" id="sonucAlani"></div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU VERİLERİ
+    // ============================================================
+    
+    // Diziler (array) birden fazla veriyi sıralı saklar
+    // Her eleman bir NESNE (object) → { anahtar: değer } şeklinde
+    const sorular = [
+        {
+            kaynak: "TÜİK - Nüfus Verisi",
+            metin: "Türkiye'nin nüfusu yaklaşık 85 milyondur. Rakamla yazılışı?",
+            secenekler: ["85.372.377", "8.537.237", "853.723", "853.723.770"],
+            dogru: 0,    // 0. indeks = ilk seçenek doğru
+            aciklama: "85 Milyon, 8 basamaklı bir sayıdır."
+        },
+        {
+            kaynak: "FEN BİLİMLERİ - Uzay",
+            metin: "Dünya-Güneş arası 149 milyon km. Hangisi doğru?",
+            secenekler: ["149.600", "1.496.000", "149.600.000", "14.960.000"],
+            dogru: 2,
+            aciklama: "149 Milyon, 9 basamaklı bir sayıdır."
+        },
+        {
+            kaynak: "SOSYAL BİLGİLER - Dünya Nüfusu",
+            metin: "Dünya'da 8 milyar insan var. 8 milyar hangisi?",
+            secenekler: ["8.000.000", "8.000.000.000", "800.000.000", "80.000.000"],
+            dogru: 1,
+            aciklama: "Milyar = 9 sıfır. Toplam 10 basamak."
+        }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+    
+    let mevcutSoru = 0;   // Şu anki soru indeksi
+    let skor = 0;         // Doğru sayısı
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SORU YÜKLEME FONKSİYONU
+    // ============================================================
+    
+    // Fonksiyon = Belirli bir işi yapan, tekrar kullanılabilir kod bloğu
+    function soruYukle() {
+        // Tüm sorular bittiyse mesaj göster
+        if (mevcutSoru >= sorular.length) {
+            document.getElementById('soru').innerText = "🏆 TÜM SORULAR BİTTİ!";
+            document.getElementById('seceneklerAlani').innerHTML = '';
+            return;   // Fonksiyondan çık
+        }
+
+        // Şu anki soruyu al
+        const veri = sorular[mevcutSoru];
+        
+        // HTML elementlerini güncelle
+        // getElementById = Belirtilen id'ye sahip elemanı bulur
+        document.getElementById('kaynak').innerText = "📁 " + veri.kaynak;
+        document.getElementById('soru').innerText = veri.metin;
+        document.getElementById('sonucAlani').style.display = 'none';
+
+        // Seçenek butonlarını oluştur
+        const alan = document.getElementById('seceneklerAlani');
+        alan.innerHTML = '';   // Önce temizle
+
+        // forEach = Dizideki her eleman için fonksiyon çalıştırır
+        veri.secenekler.forEach(function(secenek, indeks) {
+            // createElement = Yeni HTML elemanı oluşturur
+            const btn = document.createElement('button');
+            btn.className = 'secenek';         // CSS sınıfı ata
+            btn.innerText = secenek;           // Buton yazısı
+            btn.onclick = function() {         // Tıklanınca çalışacak
+                cevapKontrol(indeks);
+            };
+            alan.appendChild(btn);  // Butonu sayfaya ekle
+        });
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: CEVAP KONTROL FONKSİYONU
+    // ============================================================
+    
+    function cevapKontrol(secilen) {
+        const veri = sorular[mevcutSoru];
+        const sonucAlani = document.getElementById('sonucAlani');
+
+        // Koşul ifadesi: if (şart) { doğruysa } else { yanlışsa }
+        if (secilen === veri.dogru) {
+            skor++;
+            document.getElementById('skor').innerText = skor;
+            sonucAlani.innerText = "✅ DOĞRU! " + veri.aciklama;
+            sonucAlani.style.borderColor = '#2ea043';
+        } else {
+            sonucAlani.innerText = "❌ Yanlış! Doğru cevap: " + veri.secenekler[veri.dogru];
+            sonucAlani.style.borderColor = '#da3633';
+        }
+
+        sonucAlani.style.display = 'block';  // Sonucu göster
+
+        // setTimeout = Belirtilen süre sonra fonksiyon çalıştırır (ms)
+        mevcutSoru++;
+        setTimeout(soruYukle, 2000);  // 2 saniye sonra sonraki soru
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: OYUNU BAŞLAT
+    // ============================================================
+    
+    // Sayfa yüklenince ilk soruyu göster
+    soruYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Buton rengini değiştir
+    → .secenek:hover kısmında background: #58a6ff satırını bul
+    → '#58a6ff' yerine '#2ecc71' (yeşil) yaz
+    → Kaydet ve çalıştır!
+
+    GÖREV 2 (Kolay): Yeni bir soru ekle
+    → sorular dizisinin sonuna yeni bir nesne ekle:
+    → { kaynak: "...", metin: "...", secenekler: [...], dogru: 0, aciklama: "..." }
+
+    GÖREV 3 (Orta): Bekleme süresini değiştir
+    → setTimeout(soruYukle, 2000) satırını bul
+    → 2000 yerine 1000 yaz (1 saniye). Hızlandı mı?
+    
+    GÖREV 4 (Orta): Seçenek sayısını artır
+    → Bir soruya 5. seçenek ekle (secenekler dizisine push ile)
+    → grid-template-columns değerini "1fr 1fr 1fr" yap
+
+    GÖREV 5 (Zor): Yanlış cevap sayacı ekle
+    → let yanlis = 0; değişkeni tanımla
+    → else bloğunda yanlis++ yaz
+    → Sayfada yanlış sayısını göster
+
+    ============================================================ -->
+
+</body>
+</html>

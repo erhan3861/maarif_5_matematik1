@@ -1,0 +1,257 @@
+<!-- ============================================================
+   🧮 HESAP USTASI - ÖĞRENCİ KODU
+   📌 Konu: Yazıyla verilen sayıları rakamla yazma
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Hesap Ustası - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #2b32b2, #1488cc);
+            min-height: 100vh;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        /* ===== HESAP MAKİNESİ ÇERÇEVE ===== */
+        .hesap-makinesi {
+            background: #222;          /* Koyu gri arka plan */
+            padding: 30px;
+            border-radius: 30px;       /* Yuvarlak köşeler */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);  /* Gölge efekti */
+            width: 300px;
+            border: 4px solid #444;
+        }
+
+        /* ===== GÖREV EKRANI ===== */
+        .gorev-ekrani {
+            background: #333;
+            color: #ffcc00;            /* Sarı yazı */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        /* ===== LCD EKRAN ===== */
+        .ekran {
+            background: #9ea792;       /* LCD yeşili */
+            color: #222;
+            font-family: 'Courier New', monospace;  /* Dijital font */
+            font-size: 2rem;
+            padding: 15px;
+            text-align: right;         /* Sayılar sağa yasla */
+            border-radius: 5px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        /* ===== TUŞLAR ===== */
+        .tuslar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);  /* 3 sütun */
+            gap: 10px;
+        }
+
+        .tus {
+            background: #444;
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #222;   /* 3D efekti */
+            transition: all 0.1s;
+        }
+
+        /* Tuşa basınca aşağı iner (3D efekt) */
+        .tus:active {
+            transform: translateY(4px);  /* Aşağı kaydır */
+            box-shadow: none;            /* Gölgeyi kaldır */
+        }
+
+        .tus-sil { background: #c0392b; }   /* Kırmızı silme tuşu */
+        .tus-gonder { background: #27ae60; } /* Yeşil gönder tuşu */
+
+        /* ===== SONUÇ MESAJI ===== */
+        .mesaj {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🧮 Hesap Ustası</h2>
+
+    <div class="hesap-makinesi">
+        <!-- Görev ekranında yazılacak sayı gösterilir -->
+        <div class="gorev-ekrani" id="gorev">Sayı Yükleniyor...</div>
+
+        <!-- LCD ekranda kullanıcının girdiği sayı görünür -->
+        <div class="ekran" id="ekran">0</div>
+
+        <!-- Sayı tuşları -->
+        <div class="tuslar">
+            <button class="tus" onclick="tusaBas(7)">7</button>
+            <button class="tus" onclick="tusaBas(8)">8</button>
+            <button class="tus" onclick="tusaBas(9)">9</button>
+            <button class="tus" onclick="tusaBas(4)">4</button>
+            <button class="tus" onclick="tusaBas(5)">5</button>
+            <button class="tus" onclick="tusaBas(6)">6</button>
+            <button class="tus" onclick="tusaBas(1)">1</button>
+            <button class="tus" onclick="tusaBas(2)">2</button>
+            <button class="tus" onclick="tusaBas(3)">3</button>
+            <button class="tus tus-sil" onclick="temizle()">C</button>
+            <button class="tus" onclick="tusaBas(0)">0</button>
+            <button class="tus tus-gonder" onclick="kontrol()">✓</button>
+        </div>
+
+        <div class="mesaj" id="mesaj"></div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU VERİLERİ
+    // ============================================================
+    
+    // Her seviye: yazıyla sayı (text) ve doğru cevap (val)
+    const seviyeler = [
+        { yazi: "On iki bin beş yüz", deger: "12500" },
+        { yazi: "Üç milyon dört yüz bin", deger: "3400000" },
+        { yazi: "İki milyon beş", deger: "2000005" },
+        { yazi: "Yedi yüz bin yetmiş", deger: "700070" }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let seviye = 0;           // Şu anki seviye (0'dan başlar)
+    let girilenSayi = "";     // Kullanıcının girdiği sayı (metin olarak)
+
+    // ============================================================
+    // 📚 BÖLÜM 3: TUŞA BASMA FONKSİYONU
+    // ============================================================
+
+    // Her tuşa basıldığında bu fonksiyon çalışır
+    function tusaBas(rakam) {
+        // 9 basamaktan fazla girmeyi engelle
+        if (girilenSayi.length >= 9) return;
+
+        // Başta sıfır olmasın
+        if (girilenSayi === "" && rakam === 0) return;
+
+        // Rakamı metnin sonuna ekle
+        // += operatörü: mevcut değere ekler
+        girilenSayi += rakam;
+
+        // Ekranı güncelle
+        ekraniGuncelle();
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: EKRAN & TEMİZLEME
+    // ============================================================
+
+    function ekraniGuncelle() {
+        // innerText = Elemanın görünen metnini değiştirir
+        document.getElementById('ekran').innerText = 
+            girilenSayi === "" ? "0" : girilenSayi;
+    }
+
+    function temizle() {
+        girilenSayi = "";      // Girişi sıfırla
+        ekraniGuncelle();
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: KONTROL FONKSİYONU
+    // ============================================================
+
+    function kontrol() {
+        const dogruDeger = seviyeler[seviye].deger;
+        const mesajAlani = document.getElementById('mesaj');
+
+        if (girilenSayi === dogruDeger) {
+            mesajAlani.innerText = "✅ DOĞRU!";
+            mesajAlani.style.color = "#2ecc71";
+            seviye++;
+
+            // Son seviyeye ulaştıysa
+            if (seviye >= seviyeler.length) {
+                mesajAlani.innerText = "🏆 OYUN BİTTİ! HARİKA!";
+                return;
+            }
+
+            // 1.5 saniye sonra yeni seviye yükle
+            setTimeout(seviyeYukle, 1500);
+        } else {
+            mesajAlani.innerText = "❌ Yanlış! Tekrar dene.";
+            mesajAlani.style.color = "#e74c3c";
+            temizle();
+        }
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 6: SEVİYE YÜKLEME
+    // ============================================================
+
+    function seviyeYukle() {
+        document.getElementById('gorev').innerText = seviyeler[seviye].yazi;
+        document.getElementById('mesaj').innerText = "";
+        temizle();
+    }
+
+    // Sayfa açılınca ilk seviyeyi yükle
+    seviyeYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Tuş rengini değiştir
+    → .tus kısmında background: #444 satırını bul
+    → '#444' yerine '#2980b9' (mavi) yaz
+    → Kaydet ve çalıştır!
+
+    GÖREV 2 (Kolay): Yeni bir seviye ekle
+    → seviyeler dizisinin sonuna yeni bir nesne ekle:
+    → { yazi: "Beş yüz bin", deger: "500000" }
+
+    GÖREV 3 (Orta): LCD ekran rengini değiştir
+    → .ekran kısmında background: #9ea792 satırını bul
+    → '#9ea792' yerine '#1a1a2e' yaz, color'ı '#0f0' yap
+    → Retro hacker ekranı elde edersin!
+
+    GÖREV 4 (Orta): Basamak sınırını değiştir
+    → girilenSayi.length >= 9 satırını bul
+    → 9 yerine 12 yaz. Artık milyarlık sayılar girebilirsin!
+
+    GÖREV 5 (Zor): Seviye göstergesi ekle
+    → HTML'e <div id="seviyeNo"></div> ekle
+    → seviyeYukle fonksiyonunda bu elemana
+      "Seviye: " + (seviye+1) + "/" + seviyeler.length yaz
+
+    ============================================================ -->
+
+</body>
+</html>

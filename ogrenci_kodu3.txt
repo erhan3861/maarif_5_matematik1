@@ -1,0 +1,260 @@
+<!-- ============================================================
+   🔮 SAYI KÂHİNİ - ÖĞRENCİ KODU
+   📌 Konu: Sayıları büyüklük olarak karşılaştırma
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sayı Kâhini - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        /* ===== KRISTAL KÜRESİ ===== */
+        .kure {
+            font-size: 4rem;
+            animation: yukariAsagi 3s ease-in-out infinite;
+        }
+
+        /* Animasyon: yukarı-aşağı süzülme */
+        @keyframes yukariAsagi {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* ===== SORU KUTUSU ===== */
+        .soru {
+            background: rgba(186, 104, 200, 0.2);
+            border: 1px solid rgba(186, 104, 200, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        /* ===== SEÇENEK BUTONLARI ===== */
+        .secenekler {
+            display: flex;             /* Yan yana diz */
+            gap: 15px;                 /* Butonlar arası boşluk */
+            flex-wrap: wrap;           /* Sığmazsa alt satıra geç */
+            justify-content: center;
+        }
+
+        .secim-btn {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;      /* Yumuşak geçiş efekti */
+            min-width: 150px;
+        }
+
+        /* Hover = fareyle üzerine gelme */
+        .secim-btn:hover {
+            background: #ba68c8;
+            border-color: #ba68c8;
+            transform: translateY(-5px);   /* Yukarı zıpla */
+        }
+
+        /* Doğru/Yanlış renk sınıfları */
+        .dogru { background: #2ecc71 !important; border-color: #2ecc71 !important; }
+        .yanlis { background: #e74c3c !important; border-color: #e74c3c !important; }
+
+        /* ===== SKOR ===== */
+        .skor-kutusu {
+            background: rgba(0,0,0,0.3);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin: 10px 0;
+        }
+
+        /* ===== İLERLEME ÇUBUĞU ===== */
+        .ilerleme {
+            width: 300px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;           /* Taşan kısmı gizle */
+        }
+
+        .ilerleme-ic {
+            height: 100%;
+            background: #ba68c8;
+            border-radius: 4px;
+            width: 0%;                  /* Başlangıçta boş */
+            transition: width 0.5s;     /* Genişleme animasyonu */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kure">🔮</div>
+    <h2>Sayı Kâhini</h2>
+    
+    <div class="skor-kutusu">
+        Skor: <span id="skor">0</span> | Soru: <span id="soruNo">1</span>/5
+    </div>
+    <div class="ilerleme">
+        <div class="ilerleme-ic" id="ilerlemeBar"></div>
+    </div>
+
+    <div class="soru" id="soruAlani">Soru yükleniyor...</div>
+    <div class="secenekler" id="secenekler"></div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU VERİLERİ
+    // ============================================================
+
+    const sorular = [
+        {
+            metin: "Hangisi daha büyük?",
+            secenekler: ["5.000.000", "4.999.999"],
+            dogru: 0,
+            ipucu: "Milyonlar bölüğünde 5 > 4"
+        },
+        {
+            metin: "Hangisi milyardan büyük?",
+            secenekler: ["999.999.999", "1.000.000.001"],
+            dogru: 1,
+            ipucu: "10 basamak > 9 basamak"
+        },
+        {
+            metin: "Hangisi daha küçük?",
+            secenekler: ["12.345.678", "12.345.687"],
+            dogru: 0,
+            ipucu: "Soldan sağa bak: onlar bölüğünde fark!"
+        },
+        {
+            metin: "Hangi sayı 7 basamaklıdır?",
+            secenekler: ["999.999", "1.000.000"],
+            dogru: 1,
+            ipucu: "Milyona geçiş = 7. basamak!"
+        },
+        {
+            metin: "Hangisi trilyonlar bölüğünde?",
+            secenekler: ["5.000.000.000.000", "500.000.000.000"],
+            dogru: 0,
+            ipucu: "Trilyon = 12 sıfır!"
+        }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: OYUN DEĞİŞKENLERİ
+    // ============================================================
+
+    let suAnkiSoru = 0;
+    let skor = 0;
+    let tiklanabilir = true;   // Çift tıklamayı engeller
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SORU YÜKLEME
+    // ============================================================
+
+    function soruYukle() {
+        if (suAnkiSoru >= sorular.length) {
+            document.getElementById('soruAlani').innerText = "🏆 TÜM SORULAR BİTTİ!";
+            document.getElementById('secenekler').innerHTML = '';
+            return;
+        }
+
+        const s = sorular[suAnkiSoru];
+        document.getElementById('soruAlani').innerText = s.metin;
+        document.getElementById('soruNo').innerText = (suAnkiSoru + 1);
+
+        // İlerleme çubuğunu güncelle (yüzde hesapla)
+        const yuzde = (suAnkiSoru / sorular.length) * 100;
+        document.getElementById('ilerlemeBar').style.width = yuzde + '%';
+
+        // Seçenekleri oluştur
+        const alan = document.getElementById('secenekler');
+        alan.innerHTML = '';
+        tiklanabilir = true;
+
+        s.secenekler.forEach(function(secenek, i) {
+            const btn = document.createElement('button');
+            btn.className = 'secim-btn';
+            btn.innerText = secenek;
+            btn.onclick = function() { cevapla(i, btn); };
+            alan.appendChild(btn);
+        });
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: CEVAP KONTROL
+    // ============================================================
+
+    function cevapla(secilen, buton) {
+        if (!tiklanabilir) return;  // Zaten tıklandıysa çık
+        tiklanabilir = false;
+
+        const s = sorular[suAnkiSoru];
+
+        if (secilen === s.dogru) {
+            buton.classList.add('dogru');  // Yeşil yap
+            skor += 10;
+            document.getElementById('skor').innerText = skor;
+        } else {
+            buton.classList.add('yanlis');  // Kırmızı yap
+            // Doğru cevabı da yeşil göster
+            const tümButonlar = document.querySelectorAll('.secim-btn');
+            tümButonlar[s.dogru].classList.add('dogru');
+        }
+
+        suAnkiSoru++;
+        setTimeout(soruYukle, 2000);
+    }
+
+    // Oyunu başlat
+    soruYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Kristal küre emojisini değiştir
+    → class="kure" olan div'deki 🔮 yerine 🎱 yaz
+
+    GÖREV 2 (Kolay): Hover rengini değiştir
+    → .secim-btn:hover kısmında background rengini değiştir
+    → '#ba68c8' yerine '#e74c3c' (kırmızı) dene
+
+    GÖREV 3 (Orta): Yeni bir soru ekle
+    → sorular dizisine yeni bir nesne ekle
+    → soruNo'daki "/5" değerini "/6" olarak güncelle
+
+    GÖREV 4 (Orta): Puan sistemini değiştir
+    → Doğru cevapta 10 yerine 20 puan ver
+    → Yanlış cevapta skor -= 5 ile puan düşür
+
+    GÖREV 5 (Zor): Zamanlayıcı ekle
+    → let süre = 10; değişkeni tanımla
+    → setInterval ile her saniye süreyi azalt
+    → Süre 0 olunca otomatik sonraki soruya geç
+
+    ============================================================ -->
+
+</body>
+</html>

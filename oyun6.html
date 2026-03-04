@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devler Ligi - Görev 6</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&family=Russo+One&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e74c3c;
+            --dark-bg: #111;
+            --accent: #f1c40f;
+            --text-light: #ecf0f1;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle, #2c3e50, #000000);
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* === HUD BAR === */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid rgba(231, 76, 60, 0.3);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .btn-code {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-code:hover {
+            background: var(--accent);
+            color: #333;
+            border-color: var(--accent);
+        }
+
+        /* === GAME STYLES === */
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .spotlight {
+            position: absolute;
+            top: -100px;
+            width: 200px;
+            height: 600px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(30deg);
+            animation: moveLight 4s infinite alternate;
+            z-index: 0;
+        }
+
+        .spotlight:nth-child(2) {
+            left: auto;
+            right: 20%;
+            transform: rotate(-30deg);
+            animation-delay: 2s;
+        }
+
+        @keyframes moveLight {
+            from {
+                transform: rotate(20deg);
+                opacity: 0.5;
+            }
+
+            to {
+                transform: rotate(40deg);
+                opacity: 0.2;
+            }
+        }
+
+        .scoreboard {
+            background: #222;
+            border: 2px solid #555;
+            padding: 10px 40px;
+            border-radius: 10px;
+            font-family: 'Russo One', sans-serif;
+            font-size: 2rem;
+            color: #f1c40f;
+            z-index: 2;
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .match-title {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 3px solid #e74c3c;
+        }
+
+        .ring {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            z-index: 2;
+            width: 90%;
+            max-width: 1000px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 20px;
+            width: 280px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            border: 5px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-20px) scale(1.05);
+            box-shadow: 0 30px 50px rgba(255, 255, 255, 0.2);
+        }
+
+        .card-left:hover {
+            border-color: #3498db;
+        }
+
+        .card-right:hover {
+            border-color: #e74c3c;
+        }
+
+        .card-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .card-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .card-value {
+            font-family: 'Russo One', sans-serif;
+            font-size: 2rem;
+            color: #2c3e50;
+        }
+
+        .vs-badge {
+            font-family: 'Russo One', sans-serif;
+            font-size: 3rem;
+            color: #fff;
+            background: #e74c3c;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px #e74c3c;
+            border: 4px solid #fff;
+        }
+
+        .winner {
+            background: #2ecc71;
+            color: white;
+            border-color: #fff;
+            transform: scale(1.1);
+        }
+
+        .winner .card-value {
+            color: white;
+        }
+
+        .loser {
+            opacity: 0.5;
+            filter: grayscale(100%);
+            transform: scale(0.9);
+        }
+
+        @media (max-width: 768px) {
+            .ring {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .card {
+                width: 80%;
+                height: 200px;
+                flex-direction: row;
+                justify-content: space-around;
+            }
+
+            .card-icon {
+                font-size: 3rem;
+                margin: 0;
+            }
+
+            .vs-badge {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                margin: -10px;
+                z-index: 3;
+            }
+        }
+
+        /* === DISCOVERY BUBBLE === */
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.15);
+            border: 1px solid rgba(241, 196, 15, 0.4);
+            border-left: 4px solid #f1c40f;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #f1c40f;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            margin-top: 8px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === MODALS === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid var(--primary);
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: var(--primary);
+            border: none;
+            padding: 8px 30px;
+            color: #fff;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>DEVLER LİGİ</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="spotlight" style="left: 20%;"></div>
+        <div class="spotlight"></div>
+
+        <div class="scoreboard">SKOR: <span id="score">0</span></div>
+        <div class="match-title" id="question-text">HANGİSİ DAHA BÜYÜK?</div>
+
+        <div class="ring" id="arena">
+            <div class="card card-left" id="card-1" onclick="chooseWinner(0)">
+                <div class="card-icon" id="icon-1">🦁</div>
+                <div>
+                    <div class="card-name" id="name-1">Aslan Takımı</div>
+                    <div class="card-value" id="val-1">1.500</div>
+                </div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="card card-right" id="card-2" onclick="chooseWinner(1)">
+                <div class="card-icon" id="icon-2">🐯</div>
+                <div>
+                    <div class="card-name" id="name-2">Kaplan Takımı</div>
+                    <div class="card-value" id="val-2">1.450</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="discoveryArea"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('missionModal')">&times;</span>
+            <h2 style="color:var(--primary); margin-top:0; font-size: 1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid var(--primary);">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.1):</b> Doğal sayıları
+                    büyüklük olarak karşılaştırır ve sıralar.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">İki sayıyı karşılaştır ve büyük olanı seç! Basamak sayısına
+                ve rakamların değerine dikkat et.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('codeModal')">&times;</span>
+            <h2 style="color:var(--accent); margin-top:0; font-size: 1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">Bu tasarımı kodlamak için "Kodu Kopyala" butonuna bas ve Talent14 editörüne
+                yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:var(--accent); color:#10142b; font-weight:bold;">💻 EDİTÖRDE
+                    DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem; margin-bottom:5px;">🏆</div>
+            <h2 style="color:var(--accent); font-size: 1.2rem;">ŞAMPİYON!</h2>
+            <p style="font-size:0.85rem; line-height:1.5;">Matematik Ligi'ni başarıyla tamamladın!</p>
+            <div
+                style="background:rgba(231,76,60,0.1); padding:10px; border-radius:8px; border-left:4px solid var(--primary); text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Sayıları karşılaştırırken <b>önce
+                        basamak sayısını</b>, sonra <b>soldan sağa rakamları</b> karşılaştırırız. Daha çok basamaklı
+                    sayı her zaman büyüktür!</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Günlük Hayat:</b> Alışverişte fiyatları,
+                    nüfus verilerini karşılaştırırken bu beceriyi kullanırsın!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">N</div>
+            </div><br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) { window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); }
+            else { window.location.href = 'index.html'; }
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 6, harf: 'N' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else { window.location.href = 'index.html'; }
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn'); btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu6.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) return navigator.clipboard.writeText(kod);
+                else { const ta = document.createElement('textarea'); ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+            }).then(() => { btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71"; setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000); })
+                .catch(() => alert("Dosya bulunamadı!"));
+        }
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+
+        // === OYUN SCRIPTI (KORUNDU) ===
+        const matches = [
+            { question: "Hangi Şehrin Nüfusu Daha Fazla?", c1: { name: "Ankara", val: 5800000, icon: "🏙️" }, c2: { name: "İzmir", val: 4500000, icon: "🌊" } },
+            { question: "Hangi Sayı Daha Büyüktür? (Basamak Sayısına Dikkat!)", c1: { name: "A Sayısı", val: 9999999, icon: "🅰️" }, c2: { name: "B Sayısı", val: 10000000, icon: "🅱️" } },
+            { question: "Hangi Mesafe Daha Uzak?", c1: { name: "Ay'a Yolculuk", val: 384400, icon: "🌙" }, c2: { name: "Dünya Çevresi", val: 40075, icon: "🌍" } },
+            { question: "Hangi Bütçe Daha Büyük?", c1: { name: "Proje X", val: 250000500, icon: "💰" }, c2: { name: "Proje Y", val: 250000050, icon: "💸" } },
+            { question: "Hangisi Daha Fazla?", c1: { name: "Bir Milyar", val: 1000000000, icon: "1️⃣" }, c2: { name: "Dokuz Yüz Milyon", val: 900000000, icon: "9️⃣" } }
+        ];
+
+        let currentRound = 0;
+        let score = 0;
+        let canClick = true;
+
+        window.onload = function () { loadRound(); showDiscovery("💡 Büyük olan kartı seç! Basamak sayısına dikkat et."); };
+
+        function loadRound() {
+            if (currentRound >= matches.length) { endGame(); return; }
+            const match = matches[currentRound];
+            document.getElementById('question-text').innerText = match.question;
+            document.getElementById('name-1').innerText = match.c1.name;
+            document.getElementById('icon-1').innerText = match.c1.icon;
+            document.getElementById('val-1').innerText = formatNumber(match.c1.val);
+            document.getElementById('name-2').innerText = match.c2.name;
+            document.getElementById('icon-2').innerText = match.c2.icon;
+            document.getElementById('val-2').innerText = formatNumber(match.c2.val);
+            resetCardStyles();
+            canClick = true;
+        }
+
+        function chooseWinner(selectedIndex) {
+            if (!canClick) return;
+            canClick = false;
+            const match = matches[currentRound];
+            const val1 = match.c1.val;
+            const val2 = match.c2.val;
+            const actualWinnerIndex = val1 > val2 ? 0 : 1;
+            const card1 = document.getElementById('card-1');
+            const card2 = document.getElementById('card-2');
+            if (actualWinnerIndex === 0) { card1.classList.add('winner'); card2.classList.add('loser'); }
+            else { card2.classList.add('winner'); card1.classList.add('loser'); }
+
+            if (selectedIndex === actualWinnerIndex) {
+                score += 10;
+                document.getElementById('score').innerText = score;
+                showDiscovery("🎯 Doğru! Basamak sayısı ve rakamları karşılaştırdın.");
+            } else {
+                showDiscovery("🤔 Dikkat! Basamak sayılarını ve soldan sağa rakamları kontrol et.");
+            }
+
+            setTimeout(() => { currentRound++; loadRound(); }, 2000);
+        }
+
+        function formatNumber(num) { return num.toLocaleString('tr-TR'); }
+
+        function resetCardStyles() {
+            const c1 = document.getElementById('card-1');
+            const c2 = document.getElementById('card-2');
+            c1.className = "card card-left"; c2.className = "card card-right";
+        }
+
+        function endGame() {
+            document.getElementById('arena').style.display = 'none';
+            document.getElementById('question-text').style.display = 'none';
+            openModal('resultModal');
+        }
+    </script>
+</body>
+
+</html>

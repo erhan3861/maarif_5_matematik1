@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayı Kâhini - Görev 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ba68c8;
+            --dark-bg: #1a0a2e;
+            --accent: #f1c40f;
+            --text-light: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* === HUD BAR === */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(186, 104, 200, 0.2);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-btn:hover {
+            background: var(--primary);
+            color: #10142b;
+            border-color: var(--primary);
+        }
+
+        .btn-code {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-code:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* === GAME STYLES === */
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            width: 100%;
+        }
+
+        .kahini-container {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(186, 104, 200, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            position: relative;
+        }
+
+        .crystal-ball {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .question-box {
+            background: rgba(186, 104, 200, 0.15);
+            border: 1px solid rgba(186, 104, 200, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+
+        .options-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-family: 'Fredoka', sans-serif;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .choice-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .choice-btn.correct {
+            background: #2ecc71;
+            border-color: #2ecc71;
+        }
+
+        .choice-btn.wrong {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .score-display {
+            font-family: 'Orbitron';
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* === DISCOVERY BUBBLE === */
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.15);
+            border: 1px solid rgba(241, 196, 15, 0.4);
+            border-left: 4px solid #f1c40f;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #f1c40f;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === MODALS === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: var(--dark-bg);
+            border: 1px solid var(--primary);
+            color: var(--text-light);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: var(--primary);
+            border: none;
+            padding: 8px 30px;
+            color: #fff;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HUD BAR -->
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>SAYI KÂHİNİ</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+        </div>
+    </div>
+
+    <!-- GAME CONTENT -->
+    <div class="stage">
+        <div class="kahini-container">
+            <div class="crystal-ball">🔮</div>
+            <div class="score-display">SKOR: <span id="score">0</span> | Soru: <span id="qNum">1</span>/6</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="question-box" id="questionBox">Soru yükleniyor...</div>
+            <div class="options-row" id="optionsRow"></div>
+        </div>
+
+        <div id="discoveryArea"></div>
+    </div>
+
+    <!-- MISSION MODAL -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('missionModal')">&times;</span>
+            <h2 style="color:var(--primary); margin-top:0; font-size: 1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid var(--primary);">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.1):</b> Milyonlar ve milyarlar
+                    bölüğündeki doğal sayıları büyüklük olarak karşılaştırır ve sıralar.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Sayıların büyüklüğünü tahmin et! Basamak sayısına, bölüklere
+                ve rakamların değerine göre doğru tahminde bulun.</p>
+        </div>
+    </div>
+
+    <!-- CODE MODAL -->
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('codeModal')">&times;</span>
+            <h2 style="color:var(--accent); margin-top:0; font-size: 1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">Bu tasarımı kodlamak için "Kodu Kopyala" butonuna bas ve Talent14 editörüne
+                yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:var(--accent); color:#10142b; font-weight:bold;">💻 EDİTÖRDE
+                    DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem; margin-bottom:5px;">🔮</div>
+            <h2 style="color:var(--primary); font-size: 1.2rem;">KÂHİNLİK TAMAMLANDI!</h2>
+            <p style="font-size:0.85rem; line-height:1.5;">Sayıların büyüklüğünü başarıyla tahmin ettin!</p>
+            <div
+                style="background:rgba(186,104,200,0.1); padding:10px; border-radius:8px; border-left:4px solid var(--primary); text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Sayıları karşılaştırırken <b>önce
+                        basamak sayısına</b> bak. Basamak sayısı eşitse <b>soldan sağa</b> rakamları karşılaştır!</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Günlük Hayat:</b> Fiyat karşılaştırma, nüfus
+                    sıralaması gibi durumlarda bu beceriyi kullanırsın!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">L</div>
+            </div>
+            <br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        // === MODAL & NAVİGASYON ===
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 3, harf: 'L' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn');
+            btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu3.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) {
+                    return navigator.clipboard.writeText(kod);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+            }).then(() => {
+                btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71";
+                setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000);
+            }).catch(() => alert("Dosya bulunamadı!"));
+        }
+
+        function showDiscovery(text) {
+            document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`;
+        }
+
+        // === OYUN SCRIPTI ===
+        const questions = [
+            {
+                text: "Hangisi daha büyük?",
+                options: ["5.000.000", "4.999.999"],
+                correct: 0,
+                hint: "💡 Milyonlar bölüğünde 5 > 4 olduğu için ilk sayı büyüktür."
+            },
+            {
+                text: "Bu sayılardan hangisi milyardan büyük?",
+                options: ["999.999.999", "1.000.000.001"],
+                correct: 1,
+                hint: "💡 1 milyar = 1.000.000.000. İkinci sayı milyardan 1 fazla!"
+            },
+            {
+                text: "Hangisi daha küçük?",
+                options: ["12.345.678", "12.345.687"],
+                correct: 0,
+                hint: "💡 Soldan sağa bak: 8. basamakta 7 < 8 olduğu için ilk sayı küçük."
+            },
+            {
+                text: "Hangi sayı 10 milyona daha yakın?",
+                options: ["9.500.000", "10.800.000"],
+                correct: 0,
+                hint: "💡 9.500.000 → 10.000.000 arası 500 bin fark. 10.800.000 → 800 bin fark."
+            },
+            {
+                text: "Hangisi 7 basamaklı bir sayıdır?",
+                options: ["999.999", "1.000.000"],
+                correct: 1,
+                hint: "💡 999.999 → 6 basamak. 1.000.000 → 7 basamak. Milyonlar bölüğüne geçiş!"
+            },
+            {
+                text: "Hangisi trilyonlar bölüğünde bir sayıdır?",
+                options: ["5.000.000.000.000", "500.000.000.000"],
+                correct: 0,
+                hint: "💡 Trilyon = 12 sıfır. 5 Trilyon trilyonlar bölüğünde!"
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let canClick = true;
+
+        window.onload = function () {
+            loadQuestion();
+            showDiscovery("💡 Sayıları karşılaştırırken önce basamak sayısına bak!");
+        };
+
+        function loadQuestion() {
+            if (currentQ >= questions.length) {
+                openModal('resultModal');
+                return;
+            }
+            const q = questions[currentQ];
+            document.getElementById('questionBox').innerText = q.text;
+            document.getElementById('qNum').innerText = (currentQ + 1);
+            document.getElementById('progressFill').style.width = ((currentQ / questions.length) * 100) + '%';
+
+            const row = document.getElementById('optionsRow');
+            row.innerHTML = '';
+            canClick = true;
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                row.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            if (!canClick) return;
+            canClick = false;
+            const q = questions[currentQ];
+
+            if (idx === q.correct) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').innerText = score;
+                showDiscovery("🎯 Doğru! " + q.hint);
+            } else {
+                btn.classList.add('wrong');
+                document.querySelectorAll('.choice-btn')[q.correct].classList.add('correct');
+                showDiscovery("🤔 " + q.hint);
+            }
+
+            currentQ++;
+            setTimeout(() => {
+                loadQuestion();
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>

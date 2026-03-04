@@ -1,0 +1,301 @@
+<!-- ============================================================
+   ⚖️ DEVLER LİGİ - ÖĞRENCİ KODU
+   📌 Konu: Doğal sayıları büyüklük olarak karşılaştırma
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Devler Ligi - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #2c3e50, #000000);
+            min-height: 100vh;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        /* ===== SKOR TABLOSU ===== */
+        .skor-tablo {
+            background: #222;
+            border: 2px solid #555;
+            padding: 8px 30px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            color: #f1c40f;            /* Altın rengi */
+            margin-bottom: 10px;
+        }
+
+        /* ===== MAÇ BAŞLIĞI ===== */
+        .mac-baslik {
+            font-size: 1.2rem;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #e74c3c;
+            text-transform: uppercase;  /* BÜYÜK HARFE çevir */
+            letter-spacing: 2px;
+        }
+
+        /* ===== ARENA ===== */
+        .arena {
+            display: flex;             /* Yan yana diz */
+            align-items: center;
+            gap: 30px;
+        }
+
+        /* ===== KART ===== */
+        .kart {
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 20px;
+            width: 220px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;      /* Yumuşak geçiş */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            border: 4px solid transparent;
+        }
+
+        /* Hover: fareyle üzerine gelince */
+        .kart:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 25px 50px rgba(255,255,255,0.2);
+            border-color: #3498db;
+        }
+
+        .kart-ikon { font-size: 4rem; margin-bottom: 10px; }
+        .kart-isim { font-size: 1.2rem; font-weight: bold; }
+        .kart-deger { font-size: 1.5rem; color: #2c3e50; margin-top: 10px; }
+
+        /* ===== VS ROZET ===== */
+        .vs {
+            font-size: 2rem;
+            background: #e74c3c;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;       /* Daire şekli */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px #e74c3c;
+            border: 3px solid #fff;
+        }
+
+        /* Kazanan kart stili */
+        .kazanan {
+            background: #2ecc71 !important;    /* Yeşil */
+            color: white !important;
+            transform: scale(1.1) !important;
+        }
+
+        /* Kaybeden kart stili */
+        .kaybeden {
+            opacity: 0.4;             /* Yarı saydam */
+            filter: grayscale(100%);  /* Siyah-beyaz filtre */
+            transform: scale(0.9) !important;
+        }
+
+        /* ===== SONUÇ ALANI ===== */
+        .sonuc {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="skor-tablo">SKOR: <span id="skor">0</span></div>
+    <div class="mac-baslik" id="soruMetni">HANGİSİ DAHA BÜYÜK?</div>
+
+    <div class="arena">
+        <!-- Sol kart -->
+        <div class="kart" id="kart1" onclick="sec(0)">
+            <div class="kart-ikon" id="ikon1">🦁</div>
+            <div class="kart-isim" id="isim1">Takım A</div>
+            <div class="kart-deger" id="deger1">1.500</div>
+        </div>
+
+        <!-- VS rozeti -->
+        <div class="vs">VS</div>
+
+        <!-- Sağ kart -->
+        <div class="kart" id="kart2" onclick="sec(1)">
+            <div class="kart-ikon" id="ikon2">🐯</div>
+            <div class="kart-isim" id="isim2">Takım B</div>
+            <div class="kart-deger" id="deger2">1.450</div>
+        </div>
+    </div>
+
+    <div class="sonuc" id="sonuc"></div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: MAÇLAR (VERİLER)
+    // ============================================================
+
+    // Her maç: iki takım ve sayısal değerleri
+    // Büyük olan kazanacak!
+    const maclar = [
+        {
+            soru: "Hangi Şehrin Nüfusu Daha Fazla?",
+            sol: { isim: "Ankara", deger: 5800000, ikon: "🏙️" },
+            sag: { isim: "İzmir", deger: 4500000, ikon: "🌊" }
+        },
+        {
+            soru: "Hangi Sayı Daha Büyük?",
+            sol: { isim: "A Sayısı", deger: 9999999, ikon: "🅰️" },
+            sag: { isim: "B Sayısı", deger: 10000000, ikon: "🅱️" }
+        },
+        {
+            soru: "Hangi Mesafe Daha Uzak?",
+            sol: { isim: "Ay'a Yol", deger: 384400, ikon: "🌙" },
+            sag: { isim: "Dünya Çevresi", deger: 40075, ikon: "🌍" }
+        },
+        {
+            soru: "Hangi Bütçe Daha Büyük?",
+            sol: { isim: "Proje X", deger: 250000500, ikon: "💰" },
+            sag: { isim: "Proje Y", deger: 250000050, ikon: "💸" }
+        }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: OYUN DEĞİŞKENLERİ
+    // ============================================================
+
+    let macNo = 0;
+    let skor = 0;
+    let tiklanabilir = true;
+
+    // ============================================================
+    // 📚 BÖLÜM 3: MAÇ YÜKLEME
+    // ============================================================
+
+    function macYukle() {
+        if (macNo >= maclar.length) {
+            document.getElementById('sonuc').innerText = "🏆 LİG BİTTİ! SKOR: " + skor;
+            return;
+        }
+
+        const mac = maclar[macNo];
+        tiklanabilir = true;
+
+        // Soruyu güncelle
+        document.getElementById('soruMetni').innerText = mac.soru;
+
+        // Sol kartı güncelle
+        document.getElementById('ikon1').innerText = mac.sol.ikon;
+        document.getElementById('isim1').innerText = mac.sol.isim;
+
+        // toLocaleString('tr-TR') = Sayıyı Türkçe formatta gösterir
+        // 5800000 → "5.800.000"
+        document.getElementById('deger1').innerText = mac.sol.deger.toLocaleString('tr-TR');
+
+        // Sağ kartı güncelle
+        document.getElementById('ikon2').innerText = mac.sag.ikon;
+        document.getElementById('isim2').innerText = mac.sag.isim;
+        document.getElementById('deger2').innerText = mac.sag.deger.toLocaleString('tr-TR');
+
+        // Kart stillerini sıfırla
+        document.getElementById('kart1').className = 'kart';
+        document.getElementById('kart2').className = 'kart';
+        document.getElementById('sonuc').innerText = '';
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: SEÇİM FONKSİYONU
+    // ============================================================
+
+    function sec(secilen) {
+        if (!tiklanabilir) return;
+        tiklanabilir = false;
+
+        const mac = maclar[macNo];
+        const kart1 = document.getElementById('kart1');
+        const kart2 = document.getElementById('kart2');
+        const sonuc = document.getElementById('sonuc');
+
+        // Karşılaştırma: > (büyüktür), < (küçüktür)
+        // Ternary operatör: koşul ? doğruysa : yanlışsa
+        const kazananIndex = mac.sol.deger > mac.sag.deger ? 0 : 1;
+
+        // Kazanan ve kaybedeni göster
+        if (kazananIndex === 0) {
+            kart1.classList.add('kazanan');
+            kart2.classList.add('kaybeden');
+        } else {
+            kart2.classList.add('kazanan');
+            kart1.classList.add('kaybeden');
+        }
+
+        // Doğu seçimi kontrol et
+        if (secilen === kazananIndex) {
+            skor += 10;
+            document.getElementById('skor').innerText = skor;
+            sonuc.innerText = "✅ DOĞRU!";
+            sonuc.style.color = "#2ecc71";
+        } else {
+            sonuc.innerText = "❌ Yanlış!";
+            sonuc.style.color = "#e74c3c";
+        }
+
+        macNo++;
+        setTimeout(macYukle, 2500);
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: OYUNU BAŞLAT
+    // ============================================================
+
+    macYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): VS rozet rengini değiştir
+    → .vs kısmında background: #e74c3c satırını bul
+    → '#e74c3c' yerine '#9b59b6' (mor) yaz
+
+    GÖREV 2 (Kolay): Yeni maç ekle
+    → maclar dizisine ekle:
+    → { soru: "...", sol: { isim: "...", deger: 100, ikon: "🎯" },
+    →                sag: { isim: "...", deger: 200, ikon: "🎲" } }
+
+    GÖREV 3 (Orta): Kazanma animasyonu ekle
+    → Kazanan karta ek CSS transition ekle:
+    → .kazanan içine → box-shadow: 0 0 30px #2ecc71;
+
+    GÖREV 4 (Orta): Bekleme süresini değiştir
+    → setTimeout(macYukle, 2500) satırını bul
+    → 2500 yerine 1500 yaz. Daha hızlı oldu mu?
+
+    GÖREV 5 (Zor): En yüksek skor kaydetme
+    → let enYüksek = 0; değişkeni tanımla
+    → Oyun sonunda skor > enYüksek ise güncelle
+    → localStorage.setItem('skor', skor) ile kaydet
+    → Sayfa açılınca localStorage.getItem('skor') ile oku
+
+    ============================================================ -->
+
+</body>
+</html>

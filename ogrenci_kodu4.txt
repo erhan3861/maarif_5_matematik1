@@ -1,0 +1,295 @@
+<!-- ============================================================
+   🚂 BÖLÜK TRENİ - ÖĞRENCİ KODU
+   📌 Konu: Sayıları sağdan sola 3'er 3'er ayırarak bölüklere ayırma
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bölük Treni - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* ===== İSTASYON TABELA ===== */
+        .tabela {
+            background: #8B4513;       /* Kahverengi */
+            color: white;
+            padding: 10px 30px;
+            border-radius: 10px;
+            border: 4px solid #DEB887; /* Açık kahverengi kenar */
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* ===== TREN ALANI ===== */
+        .tren {
+            display: flex;             /* Elemanları yan yana diz */
+            align-items: center;
+            gap: 0;
+            margin: 20px 0;
+        }
+
+        /* ===== LOKOMOTIF ===== */
+        .lokomotif {
+            width: 100px;
+            height: 70px;
+            background: #e74c3c;       /* Kırmızı */
+            border-radius: 10px 20px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+
+        /* ===== RAKAM VAGONU ===== */
+        .vagon {
+            width: 50px;
+            height: 60px;
+            background: #f1c40f;       /* Sarı */
+            border: 3px solid #f39c12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        /* ===== BAĞLANTI NOKTASI (tıklanabilir) ===== */
+        .baglanti {
+            width: 30px;
+            height: 30px;
+            margin: 0 3px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 50%;       /* Yuvarlak şekil */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #999;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+            color: transparent;        /* Başta yazı gizli */
+        }
+
+        /* Fareyle üzerine gelince */
+        .baglanti:hover {
+            background: rgba(255,255,255,0.5);
+            border-color: #333;
+        }
+
+        /* Seçilmiş bağlantı noktası */
+        .baglanti.secili {
+            background: #27ae60;       /* Yeşil */
+            color: white;
+            border: 2px solid #2ecc71;
+        }
+
+        /* ===== RAY ===== */
+        .ray {
+            width: 80%;
+            height: 10px;
+            background: #7f8c8d;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        /* ===== KONTROL BUTONU ===== */
+        .kontrol-btn {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1a5276;
+            margin-top: 10px;
+        }
+
+        .kontrol-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* ===== MESAJ ALANI ===== */
+        .mesaj {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tabela">
+        <h2 style="margin:5px;">🚂 BÖLÜK TRENİ</h2>
+        <p style="margin:0; font-size:0.9rem;">Kural: Sağdan sola 3'er say, araya nokta koy!</p>
+    </div>
+
+    <div class="tren" id="trenAlani">
+        <div class="lokomotif">KAPTAN</div>
+        <!-- Vagonlar JavaScript ile oluşturulacak -->
+    </div>
+
+    <div class="ray"></div>
+
+    <div class="mesaj" id="mesaj">Vagonlar arasına nokta koymak için tıkla!</div>
+    <button class="kontrol-btn" onclick="kontrolEt()">KONTROL ET ✔</button>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SAYILAR (SEVİYELER)
+    // ============================================================
+
+    // Her seviyede bir sayı var - bölüklere ayırılacak
+    const sayilar = [
+        "1453890",     // 1.453.890
+        "82500",       // 82.500
+        "3005001",     // 3.005.001
+        "123456789"    // 123.456.789
+    ];
+
+    let seviye = 0;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: TREN OLUŞTURMA
+    // ============================================================
+
+    function treniOlustur() {
+        if (seviye >= sayilar.length) {
+            document.getElementById('mesaj').innerText = "🏆 TÜM TRENLER YOLA ÇIKTI!";
+            return;
+        }
+
+        const sayi = sayilar[seviye];
+        const tren = document.getElementById('trenAlani');
+        
+        // Önce eski vagonları temizle (lokomotifi koru)
+        // querySelector = CSS seçici ile eleman bul
+        const lokomotif = tren.querySelector('.lokomotif');
+        tren.innerHTML = '';
+        tren.appendChild(lokomotif);
+
+        // Her rakam için vagon oluştur
+        for (let i = 0; i < sayi.length; i++) {
+            // Vagon kutusu oluştur
+            const vagon = document.createElement('div');
+            vagon.className = 'vagon';
+            vagon.innerText = sayi[i];   // Rakamı yaz
+            tren.appendChild(vagon);
+
+            // Son rakamdan sonra bağlantı noktası EKLEME
+            if (i < sayi.length - 1) {
+                const baglanti = document.createElement('div');
+                baglanti.className = 'baglanti';
+                baglanti.dataset.index = i;  // Hangi pozisyonda olduğunu sakla
+
+                // Tıklayınca seçili/seçilmemiş yap (toggle)
+                baglanti.onclick = function() {
+                    // classList.toggle = Sınıf varsa kaldır, yoksa ekle
+                    this.classList.toggle('secili');
+                    this.innerText = this.classList.contains('secili') ? '.' : '';
+                };
+
+                tren.appendChild(baglanti);
+            }
+        }
+
+        document.getElementById('mesaj').innerText = "Sayıları ayırmak için boşluklara tıkla!";
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 3: KONTROL FONKSİYONU
+    // ============================================================
+
+    function kontrolEt() {
+        const sayi = sayilar[seviye];
+        
+        // Doğru bağlantı noktalarını hesapla
+        // Kural: Sağdan sola her 3 rakamda bir nokta koyulur
+        const dogruNoktalari = [];
+        for (let k = 3; k < sayi.length; k += 3) {
+            dogruNoktalari.push((sayi.length - k) - 1);
+        }
+
+        // Kullanıcının seçtiği noktaları kontrol et
+        const baglantilar = document.querySelectorAll('.baglanti');
+        let dogruMu = true;
+
+        baglantilar.forEach(function(b) {
+            const idx = parseInt(b.dataset.index);
+            const secili = b.classList.contains('secili');
+
+            // includes = Dizide eleman var mı kontrol eder
+            if (dogruNoktalari.includes(idx) && !secili) dogruMu = false;
+            if (!dogruNoktalari.includes(idx) && secili) dogruMu = false;
+        });
+
+        const mesaj = document.getElementById('mesaj');
+
+        if (dogruMu) {
+            mesaj.innerText = "✅ HARİKA! Bölükler doğru!";
+            mesaj.style.color = "green";
+            seviye++;
+            setTimeout(treniOlustur, 2000);
+        } else {
+            mesaj.innerText = "❌ Yanlış! Sağdan 3'er say!";
+            mesaj.style.color = "red";
+        }
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: OYUNU BAŞLAT
+    // ============================================================
+
+    treniOlustur();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Vagon rengini değiştir
+    → .vagon kısmında background: #f1c40f satırını bul
+    → '#f1c40f' yerine '#3498db' (mavi) yaz
+
+    GÖREV 2 (Kolay): Yeni bir sayı ekle
+    → sayilar dizisine "9876543210" ekle (10 basamaklı!)
+
+    GÖREV 3 (Orta): Lokomotif emojisi ekle
+    → Lokomotifin innerText = "KAPTAN" yerine "🚂" yaz
+
+    GÖREV 4 (Orta): Doğru/Yanlış sayaç ekle
+    → let dogruSayi = 0, yanlisSayi = 0; değişkenleri tanımla
+    → Kontrol fonksiyonunda uygun yerlerde artır
+    → Sayfada göster
+
+    GÖREV 5 (Zor): Tren kalkış animasyonu ekle
+    → Doğru cevaptan sonra tren alanına CSS animasyonu ekle:
+    → trenAlani.style.transition = "transform 2s";
+    → trenAlani.style.transform = "translateX(1000px)";
+
+    ============================================================ -->
+
+</body>
+</html>
